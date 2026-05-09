@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinPlan Pro ZA — Smart Savings Tracker</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<body>
+
+<!-- ── ANIMATED OCEAN BACKGROUND ── -->
+<div class="bg-ocean">
+  <div class="bg-layer"></div>
+  <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+  <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+  <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+  <div class="bubble"></div>
+  <div class="ripple-ring"></div>
+  <div class="ripple-ring"></div>
+  <div class="ripple-ring"></div>
+</div>
+
+<div id="app">
+
+  <!-- ── TOPBAR ── -->
+  <header class="topbar">
+    <a class="logo" href="#">
+      <div class="logo-icon">💎</div>
+      <span class="logo-text">FinPlan <span>Pro ZA</span></span>
+    </a>
+    <div class="topbar-right">
+      <div class="live-rate-badge">
+        <div class="live-dot"></div>
+        <span id="liveRateText">Loading rates...</span>
+      </div>
+      <select class="currency-selector" id="currencySelect" title="Switch currency"></select>
+      <button class="data-saver-btn" id="dataSaverBtn">🔋 Data Saver</button>
+    </div>
+  </header>
+
+  <!-- ── NAVIGATION ── -->
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="dashboard"><span class="tab-icon">🏠</span> Dashboard</button>
+    <button class="nav-tab" data-tab="goals"><span class="tab-icon">🎯</span> Goals</button>
+    <button class="nav-tab" data-tab="group"><span class="tab-icon">👥</span> Group Split</button>
+    <button class="nav-tab" data-tab="timescale"><span class="tab-icon">⏱️</span> Timescale</button>
+    <button class="nav-tab" data-tab="growth"><span class="tab-icon">📈</span> Growth Engine</button>
+    <button class="nav-tab" data-tab="tracker"><span class="tab-icon">📅</span> Monthly Tracker</button>
+    <button class="nav-tab" data-tab="strategies"><span class="tab-icon">🧠</span> Strategies</button>
+    <button class="nav-tab" data-tab="nsfas"><span class="tab-icon">🎓</span> NSFAS / Student</button>
+    <button class="nav-tab" data-tab="news"><span class="tab-icon">📰</span> Live News</button>
+  </nav>
+
+  <!-- ── MAIN ── -->
+  <main class="main-content">
+
+    <!-- ── NEWS TICKER ── -->
+    <div class="news-ticker-wrap">
+      <span class="news-label">📡 LIVE</span>
+      <div class="news-scroll">
+        <div class="news-scroll-inner" id="ticker-inner">
+          <span class="news-item">Loading financial news...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════════╗ -->
+    <!-- ║  TAB: DASHBOARD          ║ -->
+    <!-- ╚══════════════════════════╝ -->
+    <div class="tab-panel active" id="tab-dashboard">
+
+      <!-- KPI Row -->
+      <div class="grid-4 mb-2 stagger-in">
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Total Saved</div>
+          <div class="kpi-value text-teal" id="dash-total-saved">R0</div>
+          <div class="kpi-sub">Across all goals</div>
+          <div class="kpi-trend up">↑ On track</div>
+        </div>
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Total Target</div>
+          <div class="kpi-value" id="dash-total-target">R0</div>
+          <div class="kpi-sub">Combined goal value</div>
+        </div>
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Household Income</div>
+          <div class="kpi-value text-gold" id="dash-household">R0</div>
+          <div class="kpi-sub">Combined monthly</div>
+        </div>
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Monthly Contribution</div>
+          <div class="kpi-value" id="dash-monthly-contrib">R0</div>
+          <div class="kpi-sub">Avg. from both members</div>
+        </div>
+      </div>
+
+      <!-- Overall Progress -->
+      <div class="glass-card mb-2">
+        <div class="flex-between mb-1">
+          <div class="section-title" style="font-size:0.95rem">Overall Progress</div>
+          <span class="kpi-value text-teal" id="dash-overall-pct" style="font-size:1rem">0%</span>
+        </div>
+        <div class="goal-progress-bar" style="height:10px">
+          <div class="goal-progress-fill" id="dash-overall-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Goal Rings -->
+      <div class="glass-card mb-2">
+        <div class="section-header">
+          <div>
+            <div class="section-title"><span class="icon" style="background:rgba(0,229,255,0.1)">💍</span> Goal Rings</div>
+            <div class="section-subtitle">Progress at a glance</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:space-around;padding:10px 0">
+          <div id="ring-emergency"></div>
+          <div id="ring-home"></div>
+          <div id="ring-invest"></div>
+          <div id="ring-car"></div>
+          <div id="ring-custom"></div>
+        </div>
+      </div>
+
+      <!-- Live Currency Strip -->
+      <div class="glass-card mb-2">
+        <div class="flex-between mb-1">
+          <div class="section-title" style="font-size:0.9rem">💱 ZAR Live Rates</div>
+          <span class="badge badge-teal">Frankfurter API</span>
+        </div>
+        <div class="currency-strip" id="currencyStrip">
+          <div class="currency-chip"><span class="pair">Loading...</span></div>
+        </div>
+      </div>
+
+      <!-- Savings Sparkline -->
+      <div class="glass-card">
+        <div class="section-title mb-2" style="font-size:0.95rem">📊 Savings Pulse (This Year)</div>
+        <svg id="sparkline" class="pulse-chart" viewBox="0 0 600 80" preserveAspectRatio="none"></svg>
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════════╗ -->
+    <!-- ║  TAB: GOALS              ║ -->
+    <!-- ╚══════════════════════════╝ -->
+    <div class="tab-panel" id="tab-goals">
+      <div class="section-header">
+        <div>
+          <div class="section-title"><span class="icon" style="background:rgba(0,229,255,0.1)">🎯</span> Savings Goals</div>
+          <div class="section-subtitle">5 goal types · Edit target, saved amount, and deadline</div>
+        </div>
+      </div>
+      <div class="grid-auto stagger-in" id="goals-container">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════════╗ -->
+    <!-- ║  TAB: GROUP SPLIT        ║ -->
+    <!-- ╚══════════════════════════╝ -->
+    <div class="tab-panel" id="tab-group">
+      <div class="section-header">
+        <div>
+          <div class="section-title"><span class="icon" style="background:rgba(0,229,255,0.1)">👥</span> Group Finance Panel</div>
+          <div class="section-subtitle">Household split · Stokvel · RA Tax Benefit</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Member 1 -->
+        <div class="glass-card">
+          <div class="flex-between mb-2">
+            <div style="font-size:0.9rem;font-weight:700;color:var(--teal)">Member 1</div>
+            <div class="badge badge-teal">Primary</div>
+          </div>
+          <div class="goal-inputs">
+            <div class="input-row">
+              <span class="input-label">Name</span>
+              <input type="text" class="glass-input" id="m1-name" placeholder="Name">
+            </div>
+            <div class="input-row">
+              <span class="input-label">Income /mo</span>
+              <input type="number" class="glass-input" id="m1-income" placeholder="28000">
+            </div>
+            <div class="input-row">
+              <span class="input-label">Save %</span>
+              <input type="number" class="glass-input" id="m1-pct" placeholder="15" min="0" max="100">
+            </div>
+          </div>
+          <div style="font-size:0.8rem;color:var(--text-muted)" class="mt-1">Monthly contribution: <span class="text-teal text-mono" id="split-c1">R0</span></div>
+        </div>
+
+        <!-- Member 2 -->
+        <div class="glass-card">
+          <div class="flex-between mb-2">
+            <div style="font-size:0.9rem;font-weight:700;color:var(--gold)">Member 2</div>
+            <div class="badge badge-gold">Partner</div>
+          </div>
+          <div class="goal-inputs">
+            <div class="input-row">
+              <span class="input-label">Name</span>
+              <input type="text" class="glass-input" id="m2-name" placeholder="Name">
+            </div>
+            <div class="input-row">
+              <span class="input-label">Income /mo</span>
+              <input type="number" class="glass-input" id="m2-income" placeholder="22000">
+            </div>
+            <div class="input-row">
+              <span class="input-label">Save %</span>
+              <input type="number" class="glass-input" id="m2-pct" placeholder="12" min="0" max="100">
+            </div>
+          </div>
+          <div style="font-size:0.8rem;color:var(--text-muted)" class="mt-1">Monthly contribution: <span class="text-gold text-mono" id="split-c2">R0</span></div>
+        </div>
+      </div>
+
+      <!-- Stokvel Toggle -->
+      <div class="glass-card mt-2">
+        <div class="flex-between mb-2">
+          <div style="font-size:0.9rem;font-weight:700">🤝 Stokvel / Savings Club</div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem">
+            <input type="checkbox" id="stokvel-toggle" style="accent-color:var(--gold)">
+            Enable Stokvel
+          </label>
+        </div>
+        <div class="input-row" style="max-width:300px">
+          <span class="input-label">Monthly</span>
+          <input type="number" class="glass-input" id="stokvel-amount" value="1500" placeholder="1500">
+        </div>
+        <div class="stokvel-badge mt-2">🤝 Stokvel contributions are tax-transparent — ideal for rotating lump-sum savings</div>
+      </div>
+
+      <!-- Split Visualizer -->
+      <div class="glass-card mt-2">
+        <div class="section-title mb-2" style="font-size:0.9rem">Income Split Visualizer</div>
+        <div id="split-bar-1" class="split-bar"></div>
+        <div class="grid-2 mt-2" style="gap:0.5rem">
+          <div style="font-size:0.8rem;color:var(--text-muted)">Household Income: <span class="text-mono text-teal" id="split-household">R0</span></div>
+          <div style="font-size:0.8rem;color:var(--text-muted)">Total Monthly Saving: <span class="text-mono text-gold" id="split-total">R0</span></div>
+        </div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:8px" id="ra-taxback"></div>
+      </div>
+
+      <div class="mt-2 flex" style="justify-content:flex-end">
+        <button class="btn btn-primary" onclick="saveGroupData()">💾 Save Group Data</button>
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════════╗ -->
+    <!-- ║  TAB: TIMESCALE          ║ -->
+    <!-- ╚══════════════════════════╝ -->
+    <div class="tab-panel" id="tab-timescale">
+      <div class="section-header">
+        <div>
+          <div class="section-title"><span class="icon" style="background:rgba(0,229,255,0.1)">⏱️</span> Timescale Projector</div>
+          <div class="section-subtitle">Drag 1–30 years · Compound interest · Live projected balance</div>
+        </div>
+      </div>
+
+      <div class="glass-card mb-2">
+        <div class="flex-between mb-2">
+          <div style="font-size:0.9rem;font-weight:600">Time Horizon</div>
+          <div class="kpi-value text-teal" id="timescale-years-label">10 years</div>
+        </div>
+        <div class="slider-wrapper">
+          <input type="range" id="timescale-slider" min="1" max="30" value="10" style="width:100%">
+          <div class="flex-between mt-1" style="font-size:0.72rem;color:var(--text-muted)">
+            <span>1 year</span><span>10</span><span>20</span><span>30 years</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3 stagger-in">
+        <div class="glass-card kpi-card" style="grid-column:1/-1">
+          <div class="kpi-label">Projected Balance at Selected Horizon</div>
+          <div class="kpi-value text-teal" id="timescale-projected" style="font-size:2.2rem">R0</div>
+          <div class="kpi-sub">Based on current contributions + compound interest</div>
+        </div>
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Starting Amount</div>
+          <div class="kpi-value" id="timescale-start">R0</div>
+        </div>
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Monthly Contribution</div>
+          <div class="kpi-value" id="timescale-monthly">R0</div>
+        </div>
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Rate Applied</div>
+          <div class="kpi-value text-teal">8.5%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════════╗ -->
+    <!-- ║  TAB: GROWTH ENGINE      ║ -->
+    <!-- ╚══════════════════════════╝ -->
+    <div class="tab-panel" id="tab-growth">
+      <div class="section-header">
+        <div>
+          <div class="section-title"><span class="icon" style="background:rgba(0,229,255,0.1)">📈</span> Interest & Growth Engine</div>
+          <div class="section-subtitle">Compound vs Simple · CPI Real Returns · Prime Rate Presets</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Controls -->
+        <div class="glass-card">
+          <div style="font-size:0.88rem;font-weight:600;margin-bottom:1rem">Controls</div>
+
+          <!-- Compound Toggle -->
+          <div class="flex-between mb-2">
+            <span class="input-label">Interest Type</span>
+            <div class="toggle-group">
+              <button class="toggle-btn active" data-compound="true" onclick="setCompound(true)">Compound</button>
+              <button class="toggle-btn" data-compound="false" onclick="setCompound(false)">Simple</button>
+            </div>
+          </div>
+
+          <!-- Sliders -->
+          <div style="display:flex;flex-direction:column;gap:1.2rem">
+            <div>
+              <div class="slider-label">
+                <span class="slider-name">Starting Amount</span>
+                <span class="slider-val" id="val-start">R10,000</span>
+              </div>
+              <input type="range" id="ie-start" min="0" max="500000" step="1000" value="10000"
+                oninput="syncSlider('ie-start','val-start',this.value,'R','')">
+            </div>
+            <div>
+              <div class="slider-label">
+                <span class="slider-name">Monthly Contribution</span>
+                <span class="slider-val" id="val-monthly">R2,000</span>
+              </div>
+              <input type="range" id="ie-monthly" min="0" max="50000" step="500" value="2000"
+                oninput="syncSlider('ie-monthly','val-monthly',this.value,'R','')">
+            </div>
+            <div>
+              <div class="slider-label">
+                <span class="slider-name">Interest Rate</span>
+                <span class="slider-val" id="val-rate">8.5%</span>
+              </div>
+              <input type="range" id="ie-rate" min="0.5" max="25" step="0.25" value="8.5"
+                oninput="syncSlider('ie-rate','val-rate',this.value,'','%')">
+              <div class="prime-presets">
+                <button class="prime-btn" onclick="setPrimeDelta(-2)">Prime-2% (9.75%)</button>
+                <button class="prime-btn active" onclick="setPrimeDelta(0)">Prime (11.75%)</button>
+                <button class="prime-btn" onclick="setPrimeDelta(2)">Prime+2% (13.75%)</button>
+              </div>
+            </div>
+            <div>
+              <div class="slider-label">
+                <span class="slider-name">Time Horizon</span>
+                <span class="slider-val" id="val-years">10 years</span>
+              </div>
+              <input type="range" id="ie-years" min="1" max="30" value="10"
+                oninput="syncSlider('ie-years','val-years',this.value,'',' years')">
+            </div>
+          </div>
+
+          <!-- Result -->
+          <div class="glass-card-sm mt-2" style="text-align:center;padding:1.5rem">
+            <div class="kpi-label">Projected Final Balance</div>
+            <div class="kpi-value text-teal" id="ie-result" style="font-size:1.8rem">R0</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px">Nominal value (before inflation)</div>
+          </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="glass-card">
+          <div class="flex-between mb-2">
+            <span style="font-size:0.88rem;font-weight:600">Growth Curve</span>
+            <span class="badge badge-teal">CPI at 4.5% applied to Real line</span>
+          </div>
+          <canvas id="growthChart" style="width:100%;height:220px;display:block"></canvas>
+          <div style="font-size:0.72rem;color:var(--text-muted);margin-top:8px">
+            🔵 Compound (nominal) &nbsp;|&nbsp; 🟢 Real (CPI-adjusted) &nbsp;|&nbsp; 🟡 Simple interest
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════════╗ -->
+    <!-- ║  TAB: MONTHLY TRACKER    ║ -->
+    <!-- ╚══════════════════════════╝ -->
+    <div class="tab-panel" id="tab-tracker">
+      <div class="section-header">
+        <div>
+          <div class="section-title"><span class="icon" style="background:rgba(0,229,255,0.1)">📅</span> Monthly Tracker</div>
+          <div class="section-subtitle">Income · Expenses · Savings · Family Support · Savings Rate</div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--text-muted);cursor:pointer">
+          <input type="checkbox" id="sa-tax-year" onchange="toggleSATaxYear()" style="accent-color:var(--teal)">
+          SA Tax Year (Mar–Feb)
+        </label>
+      </div>
+
+      <!-- Summary KPIs -->
+      <div class="grid-4 mb-2 stagger-in">
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Total Income</div>
+          <div class="kpi-value text-teal" id="tracker-tot-income">R0</div>
+        </div>
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Total Expenses</div>
+          <div class="kpi-value" id="tracker-tot-expenses">R0</div>
+        </div>
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Total Saved</div>
+          <div class="kpi-value text-teal" id="tracker-tot-savings">R0</div>
+        </div>
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Family Support</div>
+          <div class="kpi-value text-gold" id="tracker-tot-family">R0</div>
+        </div>
+      </div>
+
+      <!-- Month Grid -->
+      <div class="glass-card">
+        <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:1rem">
+          Click any month to log income, expenses, savings & family support. 
+          <span style="color:var(--emerald)">■ ≥20%</span> 
+          <span style="color:var(--gold)">■ ≥10%</span> 
+          <span style="color:var(--coral)">■ &lt;10%</span> savings rate.
+        </div>
+        <div class="month-grid" id="tracker-months"></div>
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════════╗ -->
+    <!-- ║  TAB: STRATEGIES         ║ -->
+    <!-- ╚══════════════════════════╝ -->
+    <div class="tab-panel" id="tab-strategies">
+      <div class="section-header">
+        <div>
+          <div class="section-title"><span class="icon" style="background:rgba(0,229,255,0.1)">🧠</span> Savings Strategies</div>
+          <div class="section-subtitle">SA-tailored · TFSA · RA · Stokvel · Debt Snowball · DCA</div>
+        </div>
+      </div>
+      <div id="strategies-container"></div>
+    </div>
+
+    <!-- ╔══════════════════════════╗ -->
+    <!-- ║  TAB: NSFAS / STUDENT    ║ -->
+    <!-- ╚══════════════════════════╝ -->
+    <div class="tab-panel" id="tab-nsfas">
+      <div class="section-header">
+        <div>
+          <div class="section-title"><span class="icon" style="background:rgba(0,229,255,0.1)">🎓</span> NSFAS & Student Finance</div>
+          <div class="section-subtitle">2025 allowance rates · Budgeting on a student income</div>
+        </div>
+        <a href="https://www.nsfas.org.za" target="_blank" rel="noopener" class="btn btn-glass btn-sm">🔗 NSFAS Portal</a>
+      </div>
+
+      <!-- Allowance Grid -->
+      <div class="glass-card mb-2">
+        <div class="flex-between mb-1">
+          <span style="font-size:0.9rem;font-weight:700">2025 Allowance Rates</span>
+          <span class="badge badge-teal">+46% vs 2024</span>
+        </div>
+        <div id="nsfas-allowances"></div>
+      </div>
+
+      <!-- Student Savings Tools -->
+      <div class="glass-card mb-2">
+        <div style="font-size:0.9rem;font-weight:700;margin-bottom:1rem">🎯 Student Savings Planner</div>
+        <div class="grid-2">
+          <div>
+            <div class="input-label mb-1">Monthly NSFAS Allowance Received</div>
+            <input type="number" class="glass-input" id="student-allowance" value="1650" placeholder="1650"
+              oninput="calcStudentBudget()">
+          </div>
+          <div>
+            <div class="input-label mb-1">Monthly Expenses (rent, food, data, transport)</div>
+            <input type="number" class="glass-input" id="student-expenses" value="1200" placeholder="1200"
+              oninput="calcStudentBudget()">
+          </div>
+        </div>
+        <div class="glass-card-sm mt-2" id="student-budget-result" style="padding:12px">
+          <div class="flex-between">
+            <span style="font-size:0.82rem">Monthly surplus:</span>
+            <span class="text-mono text-teal" id="student-surplus">R450</span>
+          </div>
+          <div class="savings-rate-bar mt-1">
+            <div class="savings-rate-fill good" id="student-rate-bar" style="width:27%"></div>
+          </div>
+          <div style="font-size:0.72rem;color:var(--text-muted)" id="student-rate-label">27% savings rate — excellent 🎉</div>
+        </div>
+      </div>
+
+      <!-- NSFAS News -->
+      <div class="glass-card">
+        <div style="font-size:0.9rem;font-weight:700;margin-bottom:1rem">📋 Eligibility & Key Facts</div>
+        <table class="glass-table">
+          <thead><tr><th>Requirement</th><th>Details</th></tr></thead>
+          <tbody>
+            <tr><td>Citizenship</td><td class="mono">SA citizen with valid ID</td></tr>
+            <tr><td>Household income</td><td class="mono">≤ R350,000 / year</td></tr>
+            <tr><td>Disability threshold</td><td class="mono">≤ R600,000 / year</td></tr>
+            <tr><td>Institution type</td><td class="mono">Public university or TVET college</td></tr>
+            <tr><td>Academic requirement</td><td class="mono">Continuing students must meet progression criteria</td></tr>
+            <tr><td>2026 applications</td><td class="mono text-teal">Now open — apply early</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════════╗ -->
+    <!-- ║  TAB: LIVE NEWS          ║ -->
+    <!-- ╚══════════════════════════╝ -->
+    <div class="tab-panel" id="tab-news">
+      <div class="section-header">
+        <div>
+          <div class="section-title"><span class="icon" style="background:rgba(0,229,255,0.1)">📰</span> Financial News & Updates</div>
+          <div class="section-subtitle">South Africa · NSFAS · SARB · SARS · Markets</div>
+        </div>
+        <div class="live-rate-badge"><div class="live-dot"></div> SA Financial Feed</div>
+      </div>
+
+      <div class="grid-2">
+        <!-- News Window -->
+        <div class="news-window" style="grid-column:1/-1">
+          <div class="news-window-header">
+            <div class="news-window-title"><div class="live-dot"></div> Latest SA Financial Stories</div>
+            <span class="badge badge-teal">Auto-updated</span>
+          </div>
+          <div class="news-window-body" id="news-window-body">
+            <div style="color:var(--text-muted);font-size:0.82rem">Loading stories...</div>
+          </div>
+        </div>
+
+        <!-- Live Rates Panel -->
+        <div class="glass-card">
+          <div style="font-size:0.88rem;font-weight:700;margin-bottom:1rem">💱 ZAR Exchange Rates</div>
+          <div class="currency-strip" id="currencyStrip2" style="flex-direction:column;gap:8px;overflow:initial">
+            <div style="color:var(--text-muted);font-size:0.8rem">Loading rates...</div>
+          </div>
+        </div>
+
+        <!-- Key SA Rates -->
+        <div class="glass-card">
+          <div style="font-size:0.88rem;font-weight:700;margin-bottom:1rem">📊 Key SA Rates (2025)</div>
+          <table class="glass-table">
+            <thead><tr><th>Rate</th><th>Value</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Repo Rate</td><td class="mono text-teal">8.25%</td><td>SARB policy rate</td></tr>
+              <tr><td>Prime Rate</td><td class="mono text-teal">11.75%</td><td>Repo + 3.5%</td></tr>
+              <tr><td>CPI Inflation</td><td class="mono">4.4%</td><td>April 2025 estimate</td></tr>
+              <tr><td>TFSA Annual Limit</td><td class="mono">R36,000</td><td>2025 tax year</td></tr>
+              <tr><td>TFSA Lifetime Cap</td><td class="mono">R500,000</td><td>SARS</td></tr>
+              <tr><td>RA Deductible (max)</td><td class="mono">27.5% / R350k</td><td>Of taxable income</td></tr>
+              <tr><td>NSFAS Monthly Living</td><td class="mono text-teal">R1,650</td><td>2025</td></tr>
+              <tr><td>SASSA Old Age Grant</td><td class="mono">R2,180/mo</td><td>2025 amount</td></tr>
+              <tr><td>SASSA SRD Grant</td><td class="mono">R370/mo</td><td>Social Relief</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ── MODAL ── -->
+  <div id="month-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);z-index:999;display:none;align-items:center;justify-content:center;padding:1rem"></div>
+
+  <!-- ── CREDITS / FOOTER ── -->
+  <footer>
+
+    <!-- Credits Panel -->
+    <div style="max-width:900px;margin:0 auto 2.5rem;padding:0 1rem">
+
+      <!-- Section label -->
+      <div style="text-align:center;margin-bottom:2rem">
+        <div style="display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:30px;padding:6px 20px">
+          <span style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted)">Credits &amp; Acknowledgements</span>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem">
+
+        <!-- Thato — Muse -->
+        <div style="background:linear-gradient(135deg,rgba(255,107,107,0.08),rgba(255,214,10,0.06));border:1px solid rgba(255,107,107,0.2);border-radius:20px;padding:1.5rem;text-align:center;position:relative;overflow:hidden">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(255,107,107,0.6),rgba(255,214,10,0.6),transparent)"></div>
+          <div style="font-size:2rem;margin-bottom:10px;animation:heartbeat 1.5s ease-in-out infinite">💕</div>
+          <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.12em;color:rgba(255,107,107,0.7);margin-bottom:6px">Inspiration &amp; Muse</div>
+          <div style="font-size:1.15rem;font-weight:800;color:var(--text-primary);margin-bottom:8px">Thato</div>
+          <div style="font-size:0.8rem;color:var(--text-secondary);line-height:1.7">
+            This project would not exist without you. Thank you for the spark, the encouragement, and for being the reason behind every line of code. You are my greatest muse. 🌊
+          </div>
+        </div>
+
+        <!-- Developer -->
+        <div style="background:rgba(0,229,255,0.05);border:1px solid rgba(0,229,255,0.15);border-radius:20px;padding:1.5rem;text-align:center;position:relative;overflow:hidden">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(0,229,255,0.5),transparent)"></div>
+          <div style="font-size:2rem;margin-bottom:10px">👨‍💻</div>
+          <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--teal);margin-bottom:6px;opacity:0.7">Developer &amp; Designer</div>
+          <div style="font-size:1.15rem;font-weight:800;color:var(--text-primary);margin-bottom:8px;font-family:var(--font-mono)">l vna-07</div>
+          <div style="font-size:0.8rem;color:var(--text-secondary);line-height:1.7">
+            Designed, built and deployed as a portfolio project. Water-glass glassmorphism, South African finance context, built with pure HTML · CSS · JavaScript.
+          </div>
+        </div>
+
+        <!-- APIs & Data -->
+        <div style="background:rgba(0,200,150,0.05);border:1px solid rgba(0,200,150,0.15);border-radius:20px;padding:1.5rem;position:relative;overflow:hidden">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(0,200,150,0.5),transparent)"></div>
+          <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--emerald);margin-bottom:12px;opacity:0.7">APIs &amp; Data Sources</div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div style="display:flex;align-items:flex-start;gap:8px">
+              <span style="font-size:1rem;flex-shrink:0">💱</span>
+              <div>
+                <div style="font-size:0.8rem;font-weight:700;color:var(--text-primary)">Frankfurter API</div>
+                <div style="font-size:0.72rem;color:var(--text-muted)">Live ZAR exchange rates · Free · No key · ECB-sourced · api.frankfurter.dev</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:8px">
+              <span style="font-size:1rem;flex-shrink:0">🎓</span>
+              <div>
+                <div style="font-size:0.8rem;font-weight:700;color:var(--text-primary)">NSFAS</div>
+                <div style="font-size:0.72rem;color:var(--text-muted)">2025 allowance rates &amp; eligibility · nsfas.org.za</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:8px">
+              <span style="font-size:1rem;flex-shrink:0">🏦</span>
+              <div>
+                <div style="font-size:0.8rem;font-weight:700;color:var(--text-primary)">SARB</div>
+                <div style="font-size:0.72rem;color:var(--text-muted)">Prime &amp; repo rate · resbank.co.za</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:8px">
+              <span style="font-size:1rem;flex-shrink:0">📋</span>
+              <div>
+                <div style="font-size:0.8rem;font-weight:700;color:var(--text-primary)">SARS</div>
+                <div style="font-size:0.72rem;color:var(--text-muted)">2024/25 tax brackets · TFSA limits · sars.gov.za</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:8px">
+              <span style="font-size:1rem;flex-shrink:0">🤲</span>
+              <div>
+                <div style="font-size:0.8rem;font-weight:700;color:var(--text-primary)">SASSA</div>
+                <div style="font-size:0.72rem;color:var(--text-muted)">Grant amounts 2025 · sassa.gov.za</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Technologies -->
+        <div style="background:rgba(13,110,253,0.05);border:1px solid rgba(13,110,253,0.15);border-radius:20px;padding:1.5rem;position:relative;overflow:hidden">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(13,110,253,0.5),transparent)"></div>
+          <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.12em;color:#60a5fa;margin-bottom:12px;opacity:0.8">Built With</div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:1rem">🌐</span>
+              <div>
+                <div style="font-size:0.8rem;font-weight:700;color:var(--text-primary)">HTML5</div>
+                <div style="font-size:0.72rem;color:var(--text-muted)">Semantic structure · 9-tab single-page app</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:1rem">🎨</span>
+              <div>
+                <div style="font-size:0.8rem;font-weight:700;color:var(--text-primary)">CSS3</div>
+                <div style="font-size:0.72rem;color:var(--text-muted)">Glassmorphism · CSS variables · Keyframe animations · Grid &amp; Flexbox</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:1rem">⚡</span>
+              <div>
+                <div style="font-size:0.8rem;font-weight:700;color:var(--text-primary)">Vanilla JavaScript (ES6+)</div>
+                <div style="font-size:0.72rem;color:var(--text-muted)">No frameworks · Canvas API charts · localStorage · Fetch API</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:1rem">🔤</span>
+              <div>
+                <div style="font-size:0.8rem;font-weight:700;color:var(--text-primary)">Google Fonts</div>
+                <div style="font-size:0.72rem;color:var(--text-muted)">Outfit (display) · Space Mono (numbers) · fonts.google.com</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div style="border-top:1px solid rgba(255,255,255,0.06);padding-top:1.5rem">
+      <div class="footer-brand">
+        <span>Built with</span>
+        <span class="footer-heart">♥</span>
+        <span>for Thato · by</span>
+        <strong>l vna-07</strong>
+        <span>·</span>
+        <span>FinPlan Pro ZA</span>
+        <span>·</span>
+        <span style="color:var(--text-muted)">© 2025</span>
+      </div>
+      <div class="footer-tagline">
+        South African personal finance, reimagined · TFSA · NSFAS · Stokvel · Prime Rate · SARS-Integrated
+      </div>
+    </div>
+
+  </footer>
+
+  <!-- ── TOAST ── -->
+  <div class="toast-container"></div>
+
+</div><!-- #app -->
+
+<script src="js/app.js"></script>
+<script>
+  // Init group inputs from state
+  document.addEventListener('DOMContentLoaded', () => {
+    const g = STATE.group;
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    setVal('m1-name',   g.member1.name);
+    setVal('m1-income', g.member1.income);
+    setVal('m1-pct',    g.member1.pct);
+    setVal('m2-name',   g.member2.name);
+    setVal('m2-income', g.member2.income);
+    setVal('m2-pct',    g.member2.pct);
+    if (document.getElementById('stokvel-toggle')) document.getElementById('stokvel-toggle').checked = g.stokvel;
+    if (document.getElementById('stokvel-amount')) document.getElementById('stokvel-amount').value   = g.stokvelAmount;
+
+    // Interest engine initial
+    const ts = STATE.timescale;
+    setVal('ie-start',   ts.start);
+    setVal('ie-monthly', ts.monthly);
+    setVal('ie-rate',    ts.rate);
+    setVal('ie-years',   ts.years);
+    document.getElementById('val-start').textContent   = 'R' + ts.start.toLocaleString('en-ZA');
+    document.getElementById('val-monthly').textContent = 'R' + ts.monthly.toLocaleString('en-ZA');
+    document.getElementById('val-rate').textContent    = ts.rate + '%';
+    document.getElementById('val-years').textContent   = ts.years + ' years';
+    document.getElementById('ie-result').textContent   = fmt(calcProjected(ts.start, ts.monthly, ts.rate/100, ts.years, ts.compound));
+
+    // Draw chart after layout
+    setTimeout(updateGrowthChart, 200);
+    
+    // Duplicate currency strip to news tab
+    setTimeout(() => {
+      const strip1 = document.getElementById('currencyStrip');
+      const strip2 = document.getElementById('currencyStrip2');
+      if (strip1 && strip2) {
+        strip2.style.display = 'grid';
+        strip2.style.gridTemplateColumns = 'repeat(auto-fill,minmax(120px,1fr))';
+        strip2.style.gap = '8px';
+        strip2.style.overflow = 'initial';
+        strip2.innerHTML = strip1.innerHTML;
+      }
+    }, 2000);
+  });
+
+  // Student budget calculator
+  function calcStudentBudget() {
+    const allowance = parseFloat(document.getElementById('student-allowance')?.value) || 0;
+    const expenses  = parseFloat(document.getElementById('student-expenses')?.value)  || 0;
+    const surplus   = allowance - expenses;
+    const rate      = allowance > 0 ? Math.max(0, (surplus / allowance) * 100) : 0;
+    const sym = CURRENCIES[STATE.currency]?.symbol || 'R';
+    setEl('student-surplus', sym + surplus.toLocaleString('en-ZA'));
+    const bar = document.getElementById('student-rate-bar');
+    const label = document.getElementById('student-rate-label');
+    if (bar) {
+      bar.style.width = Math.min(rate, 100) + '%';
+      bar.className = 'savings-rate-fill ' + (rate >= 20 ? 'good' : rate >= 10 ? 'ok' : 'poor');
+    }
+    if (label) {
+      const emoji = rate >= 20 ? '🎉' : rate >= 10 ? '👍' : '⚠️';
+      label.textContent = `${rate.toFixed(0)}% savings rate — ${rate >= 20 ? 'excellent' : rate >= 10 ? 'on track' : 'tight budget'} ${emoji}`;
+    }
+  }
+</script>
+</body>
+</html>
